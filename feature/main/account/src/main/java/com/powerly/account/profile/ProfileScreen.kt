@@ -48,7 +48,7 @@ internal fun ProfileScreen(
 
     CountriesDialog(
         state = countriesDialog,
-        countriesList = { viewModel.countries },
+        countriesList = { viewModel.countries.value },
         selectedCountry = viewModel::getUserCountry,
         onSelectCountry = viewModel::updateUserCountry
     )

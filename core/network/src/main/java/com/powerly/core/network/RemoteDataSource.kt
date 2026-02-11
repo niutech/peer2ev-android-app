@@ -310,11 +310,8 @@ class RemoteDataSource(private val client: HttpClient) {
     }
 
     suspend fun vehiclesModels(makeId: Int? = null): ApiResponse<List<VehicleModel>?> {
-        val endpoint = if (makeId != null) {
-            ApiEndPoints.VEHICLE_MODELS.replace("{make_id}", makeId.toString())
-        } else {
-            ApiEndPoints.VEHICLE_MODELS
-        }
+        if (makeId == null) return ApiResponse(data = emptyList(), success = 1)
+        val endpoint = ApiEndPoints.VEHICLE_MODELS.replace("{make_id}", makeId.toString())
         return client.get(endpoint).body()
     }
 

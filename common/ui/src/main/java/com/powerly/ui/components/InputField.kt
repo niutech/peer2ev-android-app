@@ -253,7 +253,7 @@ fun MySearchBox(
 
     // LaunchedEffect prevents endless focus request
     LaunchedEffect(focusRequester) {
-        if (isShowKeyboard.equals(true)) {
+        if (isShowKeyboard.value) {
             focusRequester.requestFocus()
             delay(100) // Make sure you have delay here
             keyboard?.show()
@@ -263,9 +263,9 @@ fun MySearchBox(
     afterQueryChanges?.let {
         LaunchedEffect(key1 = query) {
             delay(1000)
-            query?.let {
-                if (it.isBlank() || it.length >= 2)
-                    afterQueryChanges.invoke(query!!)
+            query?.let { q ->
+                if (q.isBlank() || q.length >= 2)
+                    afterQueryChanges.invoke(q)
             }
         }
     }

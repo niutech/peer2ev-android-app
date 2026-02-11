@@ -79,9 +79,9 @@ internal fun VehicleAddScreen(
      * when the screen is first loaded and the vehicle is not yet initialized.
      */
     LaunchedEffect(key1 = Unit) {
-        if (viewModel.openModels && vehicle.isInitialized.not()) {
+        if (viewModel.openModels.value && vehicle.isInitialized.not()) {
             coroutineScope.launch {
-                viewModel.openModels = false
+                viewModel.openModels.value = false
                 delay(1000)
                 openManufacturer()
             }

@@ -88,25 +88,23 @@ class SessionsRepositoryImpl(
     }
 
 
-    override val activeOrders
-        get() = Pager(
-            config = PagingConfig(pageSize = 15, prefetchDistance = 2),
-            pagingSourceFactory = {
-                BasePagingSource(
-                    apiCall = { remoteDataSource.getActiveOrders(page = it) }
-                )
-            }
-        ).flow
+    override val activeOrders = Pager(
+        config = PagingConfig(pageSize = 15, prefetchDistance = 2),
+        pagingSourceFactory = {
+            BasePagingSource(
+                apiCall = { remoteDataSource.getActiveOrders(page = it) }
+            )
+        }
+    ).flow
 
 
-    override val completedOrders
-        get() = Pager(
-            config = PagingConfig(pageSize = 15, prefetchDistance = 2),
-            pagingSourceFactory = {
-                BasePagingSource(
-                    apiCall = { remoteDataSource.getCompleteOrders(page = it) }
-                )
-            }
-        ).flow
+    override val completedOrders = Pager(
+        config = PagingConfig(pageSize = 15, prefetchDistance = 2),
+        pagingSourceFactory = {
+            BasePagingSource(
+                apiCall = { remoteDataSource.getCompleteOrders(page = it) }
+            )
+        }
+    ).flow
 
 }

@@ -92,7 +92,8 @@ class ChargingTimerManager() {
             override fun run() {
                 if (time <= chargingTime) {
                     val elapsedTime = time
-                    onUpdate(elapsedTime, elapsedTime)
+                    val remainingTime = (chargingTime - time).coerceAtLeast(0)
+                    onUpdate(elapsedTime, remainingTime)
                     time += interval
                 } else onFinish()
             }

@@ -1,6 +1,7 @@
 package com.powerly.vehicles
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.powerly.core.data.model.MakersStatus
@@ -11,9 +12,11 @@ import com.powerly.core.model.powerly.Vehicle
 import com.powerly.core.model.powerly.VehicleMaker
 import com.powerly.core.model.powerly.VehicleModel
 import org.koin.android.annotation.KoinViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -32,17 +35,17 @@ class VehiclesViewModel (
     }
 
     fun setMake(maker: VehicleMaker) {
-        this.vehicle.value.maker = maker
+        this.vehicle.value = this.vehicle.value.copy(maker = maker)
     }
 
     fun setModel(model: VehicleModel) {
-        this.vehicle.value.model = model
+        this.vehicle.value = this.vehicle.value.copy(model = model)
     }
 
     /**
      * A flag indicating whether the models screen is open.
      */
-    var openModels: Boolean = true
+    val openModels = mutableStateOf(true)
 
     /**
      * A flow representing the status of the vehicles list.
@@ -69,15 +72,19 @@ class VehiclesViewModel (
      * if successful, or [ModelsStatus.Error] if an error occurred.
      * This flow is started when the ViewModel is created and remains active while subscribed.
      */
-    val getModels = flow {
-        emit(ModelsStatus.Loading)
-        val it = vehiclesRepository.vehiclesModels(makeId)
-        emit(it)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(),
-        initialValue = ModelsStatus.Loading
-    )
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val getModels = snapshotFlow { makeId }
+        .flatMapLatest { id ->
+            flow {
+                emit(ModelsStatus.Loading)
+                val it = vehiclesRepository.vehiclesModels(id)
+                emit(it)
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = ModelsStatus.Loading
+        )
 
     /**
      * A flow representing the status of the vehicle manufacturers.

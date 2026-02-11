@@ -12,9 +12,11 @@ import com.powerly.core.model.api.ApiStatus
 import com.powerly.core.model.powerly.PowerSource
 import com.powerly.core.model.powerly.Review
 import com.powerly.lib.managers.UserLocationManager
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import org.koin.android.annotation.KoinViewModel
 
@@ -79,10 +81,13 @@ class PsViewModel(
     /**
      * A flow representing the paginated reviews of a specific power source.
      */
-    val reviews: Flow<PagingData<Review>>
-        get() = powerSourceRepository.getReviews(
-            id = powerSource?.id.orEmpty()
-        ).cachedIn(viewModelScope)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val reviews: Flow<PagingData<Review>> = powerSourceStatus
+        .flatMapLatest { status ->
+            val id = if (status is SourceStatus.Success) status.powerSource.id else ""
+            powerSourceRepository.getReviews(id)
+        }
+        .cachedIn(viewModelScope)
 
 
     suspend fun showOnBoardingOnce() = appRepository.showOnBoardingOnce()
