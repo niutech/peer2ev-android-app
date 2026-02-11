@@ -30,13 +30,12 @@ class ProfileViewModel(
     private val notificationsManager: NotificationsManager,
 ) : ViewModel() {
     val userCountry = mutableStateOf(Country(1))
-    var countries = listOf<Country>()
-        private set
+    val countries = mutableStateOf(listOf<Country>())
     val screenState = initScreenState()
 
     init {
         viewModelScope.launch {
-            countries = appRepository.getCountriesList()
+            countries.value = appRepository.getCountriesList()
             appRepository.getUserCountry()?.let { userCountry.value = it }
             Log.v(TAG, "userCountry = ${userCountry.value.name}")
         }

@@ -124,7 +124,7 @@ internal fun VehiclesScreen(
                 }
 
                 is VehicleEvents.Add -> {
-                    viewModel.openModels = true
+                    viewModel.openModels.value = true
                     viewModel.setVehicle(Vehicle())
                     addNewVehicle()
                 }

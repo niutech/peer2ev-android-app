@@ -85,7 +85,7 @@ data class Session(
         get() = if (isFull) elapsedTime
         else (quantityRequested.toIntOrNull() ?: 0) * 60
 
-    private val Double.round get() = String.format(Locale.US, "%.2f", this).toDouble()
+    private val Double.round get() = kotlin.math.round(this * 100) / 100.0
 
     /**
      * returns the charging price in app currency

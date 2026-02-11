@@ -3,6 +3,8 @@ package com.powerly.core.network
 import android.util.Log
 import com.powerly.core.database.StorageManager
 import com.powerly.core.model.api.FlexibleBooleanSerializer
+import com.powerly.core.model.api.FlexibleDoubleSerializer
+import com.powerly.core.model.api.FlexibleIntSerializer
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.DefaultRequest
@@ -53,8 +55,8 @@ class KtorClient(
                         prettyPrint = true
                         encodeDefaults = false
                         serializersModule = SerializersModule {
-                            //contextual(Int::class, FlexibleIntSerializer)
-                            //contextual(Double::class, FlexibleDoubleSerializer)
+                            contextual(Int::class, FlexibleIntSerializer)
+                            contextual(Double::class, FlexibleDoubleSerializer)
                             contextual(Boolean::class, FlexibleBooleanSerializer)
                         }
                     }
@@ -68,9 +70,12 @@ class KtorClient(
                     logger = object : Logger {
                         override fun log(message: String) {
                             val maxLogLength = 4000
-                            val chunks = message.length / maxLogLength
-
-                            for (i in 0..chunks) {
+                            if (message.length <= maxLogLength) {
+                                Log.i("Ktor", message)
+                                return
+                            }
+                            val chunks = (message.length + maxLogLength - 1) / maxLogLength
+                            for (i in 0 until chunks) {
                                 val start = i * maxLogLength
                                 val end = minOf(start + maxLogLength, message.length)
                                 Log.i("Ktor", message.substring(start, end))
